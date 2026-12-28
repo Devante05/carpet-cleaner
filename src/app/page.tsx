@@ -2,51 +2,32 @@ import Image from "next/image";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { Placeholder } from "@/components/placeholder";
+import { ServiceAreaMap } from "@/components/service-area-map";
 import {
   ArrowRightIcon,
+  CalendarIcon,
   CheckIcon,
+  ClockIcon,
   HouseIcon,
   LayersIcon,
+  MailIcon,
+  PhoneIcon,
   PinIcon,
+  PlusIcon,
   SparkleIcon,
 } from "@/components/icons";
+import {
+  addons,
+  business,
+  services,
+  type ServiceId,
+} from "@/lib/business";
 
-const services = [
-  {
-    name: "Standard Room Cleaning",
-    tag: "Everyday clean",
-    price: "$55",
-    unit: "per room",
-    note: "3-room minimum · $165 total",
-    description:
-      "An everyday clean for carpeted rooms up to 200 sq ft. Three-room minimum applies to room-based packages.",
-    icon: SparkleIcon,
-    featured: false,
-  },
-  {
-    name: "Deep-Soil Cleaning",
-    tag: "High-traffic areas",
-    price: "$75",
-    unit: "per room",
-    note: "3-room minimum · $225 total",
-    description:
-      "A deeper clean built for heavily soiled, high-traffic carpet. Three-room minimum applies to room-based packages.",
-    icon: LayersIcon,
-    featured: false,
-  },
-  {
-    name: "Whole-Home Package",
-    tag: "Up to 6 rooms",
-    price: "$325",
-    unit: "flat rate",
-    note: "One package, one flat price",
-    description:
-      "Refresh up to six rooms across your home for one flat rate — our simplest way to clean the whole house.",
-    icon: HouseIcon,
-    featured: true,
-  },
-];
+const SERVICE_ICONS: Record<ServiceId, typeof SparkleIcon> = {
+  standard: SparkleIcon,
+  deep: LayersIcon,
+  whole_home: HouseIcon,
+};
 
 const highlights = [
   {
@@ -59,26 +40,139 @@ const highlights = [
   },
   {
     title: "Local to Austin, TX",
-    body: "Serving Austin, TX — exact ZIP codes and service radius are being finalized.",
+    body: `Serving homes within ${business.serviceArea.radiusMiles} miles of ${business.serviceArea.baseZip} — ${business.serviceArea.zips.length} Austin-area ZIP codes.`,
   },
 ];
 
-const addons = [
-  { name: "Pet urine / odor treatment", price: "$35", unit: "per room" },
-  { name: "Spot / stain treatment", price: "$25", unit: "per area" },
-  { name: "Stair cleaning", price: "$45", unit: "per flight" },
-  { name: "Hallway", price: "$30", unit: "" },
-  { name: "Walk-in closet", price: "$20", unit: "" },
+const howItWorks = [
+  {
+    number: "01",
+    title: "Request a time",
+    body: "Choose your service, add-ons, and a 2-hour arrival window online. It takes about a minute, and no payment is needed to request.",
+    icon: CalendarIcon,
+  },
+  {
+    number: "02",
+    title: "We confirm",
+    body: "We’ll call or email to confirm your appointment and review the estimate before we arrive. Your time is locked in once we confirm.",
+    icon: PhoneIcon,
+  },
+  {
+    number: "03",
+    title: "We clean",
+    body: "We arrive in your window and get to work. Payment is collected after service.",
+    icon: SparkleIcon,
+  },
+];
+
+const faqs = [
+  {
+    question: "How much does carpet cleaning cost?",
+    answer:
+      "Standard room cleaning is $55 per room and deep-soil cleaning is $75 per room, with a 3-room minimum on room-based packages ($165 and $225). The whole-home package is $325 flat for up to 6 rooms. Add-ons are priced individually and listed in the pricing section.",
+  },
+  {
+    question: "What counts as a room?",
+    answer:
+      "A standard room is up to 200 sq ft of carpeted floor. Larger rooms are quoted before service — call or email us if you’re not sure how to count your space.",
+  },
+  {
+    question: "What’s the difference between standard and deep-soil cleaning?",
+    answer:
+      "Standard room cleaning is an everyday clean for carpeted rooms. Deep-soil cleaning is a deeper clean built for heavily soiled, high-traffic carpet.",
+  },
+  {
+    question: "Do you serve my ZIP code?",
+    answer: `We serve a ${business.serviceArea.radiusMiles}-mile radius around ${business.serviceArea.baseZip} in ${business.serviceArea.city}, which covers ${business.serviceArea.zips.length} ZIP codes. Check the service area section above, or call ${business.phone.display} if you’re not sure.`,
+  },
+  {
+    question: "How do I pay?",
+    answer: business.paymentTerms,
+  },
+  {
+    question: "How do I book, change, or cancel an appointment?",
+    answer: `Request a cleaning online any time from the booking page. We’ll contact you by phone or email to confirm your appointment. To change or cancel, call ${business.phone.display} or email ${business.email} as soon as you can.`,
+  },
+  {
+    question: "Do you send text messages?",
+    answer:
+      "No. We don’t send SMS messages — we confirm appointments and share updates by phone call or email.",
+  },
 ];
 
 const contactItems = [
-  { label: "Email", value: "[CONTACT EMAIL]" },
-  { label: "Phone", value: "[PHONE]" },
-  { label: "Hours", value: "[HOURS]" },
-  { label: "Time zone", value: "[TIMEZONE]" },
+  {
+    label: "Phone",
+    value: business.phone.display,
+    hint: "Call us — we don’t text.",
+    href: business.phone.tel,
+    icon: PhoneIcon,
+  },
+  {
+    label: "Email",
+    value: business.email,
+    hint: "Questions, quotes, or booking changes.",
+    href: `mailto:${business.email}`,
+    icon: MailIcon,
+  },
+  {
+    label: "Hours",
+    value: business.hours.summary,
+    hint: business.hours.timezoneLabel,
+    href: null,
+    icon: ClockIcon,
+  },
+  {
+    label: "Service area",
+    value: `${business.serviceArea.city}, ${business.serviceArea.state}`,
+    hint: `${business.serviceArea.radiusMiles}-mile radius around ${business.serviceArea.baseZip}`,
+    href: "#area",
+    icon: PinIcon,
+  },
 ];
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  name: business.legalName,
+  telephone: business.phone.tel,
+  email: business.email,
+  priceRange: "$$",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: business.serviceArea.city,
+    addressRegion: business.serviceArea.state,
+    postalCode: business.serviceArea.baseZip,
+    addressCountry: "US",
+  },
+  areaServed: business.serviceArea.zips.map((zip) => ({
+    "@type": "PostalAddress",
+    addressLocality: business.serviceArea.city,
+    addressRegion: business.serviceArea.state,
+    postalCode: zip,
+    addressCountry: "US",
+  })),
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+      ],
+      opens: "07:00",
+      closes: "24:00",
+    },
+  ],
+};
+
 export default function Home() {
+  const { radiusMiles, baseZip, city, state, zips } = business.serviceArea;
+
   return (
     <div className="flex flex-1 flex-col">
       <SiteHeader />
@@ -101,7 +195,7 @@ export default function Home() {
                   aria-hidden="true"
                   className="h-1.5 w-1.5 rounded-full bg-brand-500"
                 />
-                Serving Austin, TX
+                Serving {city}, {state}
               </p>
               <h1 className="mt-5 font-display text-5xl leading-[1.02] tracking-tight text-ink-900 sm:text-6xl lg:text-[4.4rem]">
                 Cleaner carpets,{" "}
@@ -129,6 +223,16 @@ export default function Home() {
                   See pricing
                 </a>
               </div>
+              <p className="mt-5 text-sm text-ink-500">
+                Prefer to talk? Call{" "}
+                <a
+                  href={business.phone.tel}
+                  className="font-semibold text-brand-700 underline-offset-4 hover:underline"
+                >
+                  {business.phone.display}
+                </a>{" "}
+                — {business.hours.short}.
+              </p>
 
               <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-cream-200 pt-6">
                 <div>
@@ -241,12 +345,13 @@ export default function Home() {
 
           <ul className="mt-12 grid gap-6 lg:grid-cols-3">
             {services.map((service) => {
-              const Icon = service.icon;
+              const Icon = SERVICE_ICONS[service.id];
+              const featured = service.id === "whole_home";
               return (
                 <li
-                  key={service.name}
+                  key={service.id}
                   className={
-                    service.featured
+                    featured
                       ? "relative flex flex-col rounded-3xl bg-ink-900 p-7 text-cream-50 shadow-xl shadow-ink-900/20 sm:p-8"
                       : "relative flex flex-col rounded-3xl border border-cream-200 bg-white p-7 text-ink-900 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-ink-900/5 sm:p-8"
                   }
@@ -255,7 +360,7 @@ export default function Home() {
                     <span
                       aria-hidden="true"
                       className={
-                        service.featured
+                        featured
                           ? "inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-cream-50/10 text-cream-50"
                           : "inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"
                       }
@@ -264,7 +369,7 @@ export default function Home() {
                     </span>
                     <span
                       className={
-                        service.featured
+                        featured
                           ? "rounded-full bg-brand-500 px-3 py-1 text-xs font-semibold text-white"
                           : "rounded-full bg-cream-100 px-3 py-1 text-xs font-semibold text-ink-700"
                       }
@@ -278,7 +383,7 @@ export default function Home() {
                   </h3>
                   <p
                     className={
-                      service.featured
+                      featured
                         ? "mt-2 text-sm leading-relaxed text-cream-100/70"
                         : "mt-2 text-sm leading-relaxed text-ink-500"
                     }
@@ -288,17 +393,17 @@ export default function Home() {
 
                   <div
                     className={
-                      service.featured
+                      featured
                         ? "mt-8 flex items-baseline gap-2 border-t border-cream-50/10 pt-6"
                         : "mt-8 flex items-baseline gap-2 border-t border-cream-200 pt-6"
                     }
                   >
                     <span className="font-display text-5xl leading-none">
-                      {service.price}
+                      {service.priceLabel}
                     </span>
                     <span
                       className={
-                        service.featured
+                        featured
                           ? "text-sm text-cream-100/70"
                           : "text-sm text-ink-500"
                       }
@@ -308,7 +413,7 @@ export default function Home() {
                   </div>
                   <p
                     className={
-                      service.featured
+                      featured
                         ? "mt-2 text-xs text-cream-100/60"
                         : "mt-2 text-xs text-ink-500"
                     }
@@ -317,9 +422,9 @@ export default function Home() {
                   </p>
 
                   <Link
-                    href="/book"
+                    href={`/book?service=${service.id}`}
                     className={
-                      service.featured
+                      featured
                         ? "mt-7 inline-flex items-center justify-center gap-2 rounded-full bg-cream-50 px-5 py-3 text-sm font-semibold text-ink-900 transition hover:bg-white"
                         : "mt-7 inline-flex items-center justify-center gap-2 rounded-full border border-ink-900/10 bg-cream-50 px-5 py-3 text-sm font-semibold text-ink-900 transition hover:border-brand-600 hover:bg-brand-50 hover:text-brand-700"
                     }
@@ -364,11 +469,17 @@ export default function Home() {
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-500">
                   Payment terms
                 </p>
-                <p className="mt-2 text-sm text-ink-700">
-                  Payment details are being finalized:{" "}
-                  <Placeholder>[PAYMENT_TERMS]</Placeholder>
+                <p className="mt-2 text-sm leading-relaxed text-ink-700">
+                  {business.paymentTerms}
                 </p>
               </div>
+              <Link
+                href="/book"
+                className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand-700 underline-offset-4 hover:underline"
+              >
+                Build your estimate and request a time
+                <ArrowRightIcon className="h-4 w-4" />
+              </Link>
             </div>
 
             <div className="rounded-3xl border border-cream-200 bg-white p-3 shadow-sm sm:p-4">
@@ -378,7 +489,7 @@ export default function Home() {
               <ul className="divide-y divide-cream-200">
                 {addons.map((addon) => (
                   <li
-                    key={addon.name}
+                    key={addon.id}
                     className="flex items-center justify-between gap-4 px-4 py-4"
                   >
                     <span className="text-[0.95rem] font-medium text-ink-900">
@@ -386,7 +497,7 @@ export default function Home() {
                     </span>
                     <span className="shrink-0 text-sm text-ink-500">
                       <span className="font-display text-2xl text-ink-900">
-                        {addon.price}
+                        {addon.priceLabel}
                       </span>
                       {addon.unit ? ` ${addon.unit}` : ""}
                     </span>
@@ -397,62 +508,210 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Service area + Reviews */}
+        {/* How it works */}
         <section
-          aria-label="Service area and reviews"
-          className="mx-auto grid max-w-6xl gap-6 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-2"
+          id="how-it-works"
+          aria-labelledby="how-heading"
+          className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24"
         >
-          <article
-            id="area"
-            aria-labelledby="area-heading"
-            className="rounded-3xl border border-cream-200 bg-white p-8 shadow-sm sm:p-10"
-          >
-            <span
-              aria-hidden="true"
-              className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"
-            >
-              <PinIcon className="h-6 w-6" />
-            </span>
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
+              How it works
+            </p>
             <h2
-              id="area-heading"
-              className="mt-6 font-display text-4xl tracking-tight text-ink-900"
+              id="how-heading"
+              className="mt-3 font-display text-4xl tracking-tight text-ink-900 sm:text-5xl"
             >
-              Service area
+              From request to clean carpets in three steps.
             </h2>
-            <p className="mt-4 text-lg leading-relaxed text-ink-700">
-              Serving Austin, TX.
-            </p>
-            <p className="mt-2 leading-relaxed text-ink-500">
-              ZIP codes: <Placeholder>[ZIP_LIST]</Placeholder> · Radius:{" "}
-              <Placeholder>[RADIUS_MI]</Placeholder> miles from{" "}
-              <Placeholder>[HOME_BASE_CITY]</Placeholder>.
-            </p>
-          </article>
+          </div>
 
-          <article
-            id="reviews"
-            aria-labelledby="reviews-heading"
-            className="rounded-3xl bg-ink-900 p-8 text-cream-50 shadow-xl shadow-ink-900/15 sm:p-10"
-          >
-            <span
-              aria-hidden="true"
-              className="block font-display text-7xl leading-[0.6] text-brand-500"
-            >
-              &ldquo;
-            </span>
-            <h2
-              id="reviews-heading"
-              className="mt-5 font-display text-4xl tracking-tight"
-            >
-              Reviews
-            </h2>
-            <p className="mt-4 text-lg leading-relaxed text-cream-100/85">
-              <Placeholder tone="dark">
-                [REVIEWS_PLACEHOLDER — provide approved review text before
-                launch.]
-              </Placeholder>
-            </p>
-          </article>
+          <ol className="mt-12 grid gap-6 md:grid-cols-3">
+            {howItWorks.map((step) => {
+              const Icon = step.icon;
+              return (
+                <li
+                  key={step.number}
+                  className="relative overflow-hidden rounded-3xl border border-cream-200 bg-white p-7 shadow-sm"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-1 -top-4 font-display text-8xl leading-none text-cream-100"
+                  >
+                    {step.number}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="relative inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"
+                  >
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="relative mt-5 text-lg font-semibold tracking-tight text-ink-900">
+                    {step.title}
+                  </h3>
+                  <p className="relative mt-2 text-sm leading-relaxed text-ink-500">
+                    {step.body}
+                  </p>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        {/* Service area */}
+        <section
+          id="area"
+          aria-labelledby="area-heading"
+          className="border-y border-cream-200 bg-cream-100/70"
+        >
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[0.92fr_1.08fr] lg:gap-14">
+            <div>
+              <span
+                aria-hidden="true"
+                className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"
+              >
+                <PinIcon className="h-6 w-6" />
+              </span>
+              <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
+                Service area
+              </p>
+              <h2
+                id="area-heading"
+                className="mt-3 font-display text-4xl tracking-tight text-ink-900 sm:text-5xl"
+              >
+                Serving {city} within {radiusMiles} miles of {baseZip}.
+              </h2>
+              <p className="mt-5 text-lg leading-relaxed text-ink-700">
+                We bring professional carpet cleaning to homes across{" "}
+                {city}, {state} and nearby communities. If your address is
+                inside the circle, you&apos;re in our service area.
+              </p>
+
+              <dl className="mt-8 grid grid-cols-3 gap-4 border-y border-cream-200 py-5">
+                <div>
+                  <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-500">
+                    Radius
+                  </dt>
+                  <dd className="mt-1 font-display text-3xl text-ink-900">
+                    {radiusMiles} mi
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-500">
+                    ZIP codes
+                  </dt>
+                  <dd className="mt-1 font-display text-3xl text-ink-900">
+                    {zips.length}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-500">
+                    Availability
+                  </dt>
+                  <dd className="mt-1 font-display text-3xl text-ink-900">
+                    7 days
+                  </dd>
+                </div>
+              </dl>
+
+              <details className="group mt-6 rounded-2xl border border-cream-200 bg-white p-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-ink-900 [&::-webkit-details-marker]:hidden">
+                  See covered ZIP codes
+                  <PlusIcon className="h-4 w-4 shrink-0 text-brand-600 transition-transform group-open:rotate-45" />
+                </summary>
+                <ul className="mt-4 flex flex-wrap gap-1.5">
+                  {zips.map((zip) => (
+                    <li
+                      key={zip}
+                      className="rounded-md bg-cream-100 px-2 py-1 font-mono text-xs text-ink-700"
+                    >
+                      {zip}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+
+              <p className="mt-5 text-sm leading-relaxed text-ink-500">
+                Not sure if you&apos;re in range? Call{" "}
+                <a
+                  href={business.phone.tel}
+                  className="font-semibold text-brand-700 hover:underline"
+                >
+                  {business.phone.display}
+                </a>{" "}
+                or email{" "}
+                <a
+                  href={`mailto:${business.email}`}
+                  className="font-semibold text-brand-700 hover:underline"
+                >
+                  {business.email}
+                </a>
+                .
+              </p>
+            </div>
+
+            <div>
+              <div className="rounded-[2rem] border border-cream-200 bg-white p-2 shadow-sm">
+                <ServiceAreaMap />
+              </div>
+              <p className="mt-3 px-2 text-xs leading-relaxed text-ink-500">
+                Map shows the {radiusMiles}-mile service radius around{" "}
+                {baseZip}. Drag or use the + / − buttons to explore — map data ©
+                OpenStreetMap contributors.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section
+          id="faq"
+          aria-labelledby="faq-heading"
+          className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24"
+        >
+          <div className="grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-14">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
+                FAQ
+              </p>
+              <h2
+                id="faq-heading"
+                className="mt-3 font-display text-4xl tracking-tight text-ink-900 sm:text-5xl"
+              >
+                Questions, answered.
+              </h2>
+              <p className="mt-4 text-lg leading-relaxed text-ink-500">
+                Still wondering about something? Call or email us — we&apos;re
+                happy to help.
+              </p>
+              <a
+                href={business.phone.tel}
+                className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:underline"
+              >
+                <PhoneIcon className="h-4 w-4" />
+                {business.phone.display}
+              </a>
+            </div>
+
+            <div className="divide-y divide-cream-200 rounded-3xl border border-cream-200 bg-white px-6 shadow-sm sm:px-8">
+              {faqs.map((faq) => (
+                <details key={faq.question} className="group py-5">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-semibold text-ink-900 [&::-webkit-details-marker]:hidden">
+                    {faq.question}
+                    <span
+                      aria-hidden="true"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cream-100 text-brand-600 transition-transform group-open:rotate-45"
+                    >
+                      <PlusIcon className="h-4 w-4" />
+                    </span>
+                  </summary>
+                  <p className="mt-3 max-w-2xl pr-8 text-sm leading-relaxed text-ink-700">
+                    {faq.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </div>
         </section>
 
         {/* Contact */}
@@ -474,31 +733,57 @@ export default function Home() {
               </h2>
               <p className="mt-5 text-lg leading-relaxed text-ink-700">
                 Questions about pricing, add-ons, or your service area? Reach
-                out — we proudly serve Austin, TX.
+                out — or request a cleaning online and we&apos;ll confirm your
+                appointment.
               </p>
-              <Link
-                href="/book"
-                className="mt-7 inline-flex items-center gap-2 rounded-full bg-brand-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/20 transition hover:bg-brand-700"
-              >
-                Book a cleaning
-                <ArrowRightIcon className="h-4 w-4" />
-              </Link>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link
+                  href="/book"
+                  className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/20 transition hover:bg-brand-700"
+                >
+                  Book a cleaning
+                  <ArrowRightIcon className="h-4 w-4" />
+                </Link>
+                <a
+                  href={business.phone.tel}
+                  className="inline-flex items-center gap-2 rounded-full border border-cream-300 bg-white px-6 py-3.5 text-sm font-semibold text-ink-900 transition hover:bg-cream-100"
+                >
+                  <PhoneIcon className="h-4 w-4" />
+                  Call {business.phone.display}
+                </a>
+              </div>
             </div>
 
             <dl className="grid gap-4 sm:grid-cols-2">
-              {contactItems.map((item) => (
-                <div
-                  key={item.label}
-                  className="rounded-2xl border border-cream-200 bg-white p-5"
-                >
-                  <dt className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-500">
-                    {item.label}
-                  </dt>
-                  <dd className="mt-2.5">
-                    <Placeholder>{item.value}</Placeholder>
-                  </dd>
-                </div>
-              ))}
+              {contactItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.label}
+                    className="rounded-2xl border border-cream-200 bg-white p-5"
+                  >
+                    <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-ink-500">
+                      <Icon className="h-4 w-4 text-brand-600" />
+                      {item.label}
+                    </dt>
+                    <dd className="mt-2.5 text-[0.95rem] font-semibold text-ink-900">
+                      {item.href ? (
+                        <a
+                          href={item.href}
+                          className="break-words underline-offset-4 hover:text-brand-700 hover:underline"
+                        >
+                          {item.value}
+                        </a>
+                      ) : (
+                        item.value
+                      )}
+                    </dd>
+                    <dd className="mt-1 text-xs leading-relaxed text-ink-500">
+                      {item.hint}
+                    </dd>
+                  </div>
+                );
+              })}
             </dl>
           </div>
         </section>
@@ -526,8 +811,14 @@ export default function Home() {
                   Ready for cleaner carpets?
                 </h2>
                 <p className="mt-3 text-base leading-relaxed text-white/85 sm:text-lg">
-                  Head to the booking page to get started with Williams Carpet
-                  Cleaning in Austin.
+                  Request a time online in about a minute, or call{" "}
+                  <a
+                    href={business.phone.tel}
+                    className="font-semibold text-white underline-offset-4 hover:underline"
+                  >
+                    {business.phone.display}
+                  </a>{" "}
+                  — {business.hours.short}.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
@@ -548,6 +839,11 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
       </main>
 
       <SiteFooter />

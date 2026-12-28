@@ -1,21 +1,23 @@
 import Link from "next/link";
+import { business } from "@/lib/business";
 import { BrandMark } from "./brand-mark";
+import { MobileNav } from "./mobile-nav";
 
 const navLinks = [
   { href: "/#services", label: "Services" },
   { href: "/#pricing", label: "Pricing" },
   { href: "/#area", label: "Service area" },
-  { href: "/#reviews", label: "Reviews" },
+  { href: "/#faq", label: "FAQ" },
   { href: "/#contact", label: "Contact" },
 ];
 
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-cream-200/80 bg-cream-50/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
         <Link
           href="/"
-          className="flex items-center gap-2.5 rounded-lg"
+          className="flex shrink-0 items-center gap-2.5 rounded-lg"
           aria-label="Williams Carpet Cleaning — home"
         >
           <BrandMark />
@@ -31,7 +33,7 @@ export function SiteHeader() {
 
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-7 text-sm font-medium text-ink-700 lg:flex"
+          className="hidden items-center gap-6 text-sm font-medium text-ink-700 lg:flex"
         >
           {navLinks.map((link) => (
             <Link
@@ -44,19 +46,20 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-4">
-          <Link
-            href="/owner"
-            className="hidden text-sm font-medium text-ink-500 transition-colors hover:text-ink-900 sm:inline"
+        <div className="flex items-center gap-2 sm:gap-3">
+          <a
+            href={business.phone.tel}
+            className="hidden text-sm font-medium text-ink-700 transition-colors hover:text-brand-600 md:inline"
           >
-            Owner
-          </Link>
+            {business.phone.display}
+          </a>
           <Link
             href="/book"
             className="inline-flex items-center rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-brand-600/20 transition hover:bg-brand-700"
           >
             Book a cleaning
           </Link>
+          <MobileNav links={navLinks} />
         </div>
       </div>
     </header>

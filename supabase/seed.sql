@@ -1,0 +1,4 @@
+-- No seed data.
+-- Create the owner login with `npm run create-owner -- <email> <password>` (uses
+-- SUPABASE_SERVICE_ROLE_KEY from .env.local) or in the Supabase dashboard under
+-- Authentication → Users → Add user (with "Auto Confirm User" enabled).

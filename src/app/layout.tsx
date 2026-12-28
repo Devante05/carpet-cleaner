@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { business } from "@/lib/business";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -19,11 +20,47 @@ const instrumentSerif = Instrument_Serif({
   style: ["normal", "italic"],
 });
 
+function resolveSiteUrl(): string {
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (explicit) return explicit.replace(/\/+$/, "");
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercel) return `https://${vercel}`;
+  return "http://localhost:3100";
+}
+
+const siteUrl = resolveSiteUrl();
+const defaultTitle = "Williams Carpet Cleaning | Austin, TX";
+const description = `Professional carpet cleaning in Austin, TX. Standard rooms $55, deep-soil rooms $75, whole-home packages $325 — upfront pricing, priced add-ons, and easy online booking within ${business.serviceArea.radiusMiles} miles of ${business.serviceArea.baseZip}.`;
+const socialImage = {
+  url: "/hero-shampooer.png",
+  width: 1248,
+  height: 832,
+  alt: "A red upright carpet shampooer leaving a freshly cleaned stripe across light beige carpet.",
+};
+
 export const metadata: Metadata = {
-  title: "Williams Carpet Cleaning | Austin, TX",
-  description:
-    "Williams Carpet Cleaning provides professional carpet cleaning in Austin, TX with clear, upfront per-room pricing.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: defaultTitle,
+    template: "%s | Williams Carpet Cleaning",
+  },
+  description,
+  applicationName: business.name,
   robots: { index: false, follow: false },
+  openGraph: {
+    type: "website",
+    siteName: business.name,
+    title: defaultTitle,
+    description,
+    url: "/",
+    images: [socialImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: defaultTitle,
+    description,
+    images: [socialImage.url],
+  },
 };
 
 export const viewport: Viewport = {
